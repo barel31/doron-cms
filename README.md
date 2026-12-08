@@ -1,85 +1,52 @@
 # Doron CMS
 
-This repository contains the CMS (Content Management System) for the [Doron Law Website](https://doron-hadad.vercel.app/). Built with **Sanity CMS**, this project allows seamless content management for the Doron Law frontend.
+Sanity Studio for the [Doron Hadad law firm website](https://doron-hadad.vercel.app/) (Hebrew, RTL).
+The frontend lives in [`doron-frontend`](https://github.com/barel31/doron-frontend) and reads this content through the public Sanity API.
 
-## Features
+- Project `cprr9tyl`, dataset `production`
+- Hosted Studio: https://doron.sanity.studio
 
-- **Flexible Content Management**: Easily manage pages, blog posts, and other content types.
-- **Sanity Studio**: Integrated with Sanity Studio for a user-friendly content editing experience.
-- **Real-time Updates**: Instant synchronization of content with the frontend hosted on Vercel.
+## Requirements
 
-## Project Structure
+- Node.js 22.12 or newer
 
-- `/schemas`: Contains the schema definitions for the content types.
-- `/static`: Holds static assets like images and icons for the CMS.
-- `/config`: Configuration for Sanity Studio and other project-specific settings.
+## Scripts
 
-## Prerequisites
+| Command             | What it does                                         |
+| ------------------- | ---------------------------------------------------- |
+| `npm run dev`       | Run the Studio locally at http://localhost:3333      |
+| `npm run build`     | Build the Studio into `dist/`                        |
+| `npm run deploy`    | Deploy the Studio to doron.sanity.studio             |
+| `npm run typecheck` | TypeScript check                                     |
+| `npm run lint`      | ESLint                                               |
+| `npm run validate`  | Validate all production documents against the schema |
 
-Ensure you have the following installed before setting up:
+## Content model
 
-- [Node.js](https://nodejs.org/) (version 14 or higher)
-- [Sanity CLI](https://www.sanity.io/docs/cli)
+| Type          | Kind      | Notes                                                                                      |
+| ------------- | --------- | ------------------------------------------------------------------------------------------ |
+| `routes`      | document  | One per page. Fields: name, slug, keywords, isChild, children, image, header, content, images, qAndA, cards |
+| `contactInfo` | singleton | Phone, mobile, email, fax, address, social links, image, bio                               |
+| `blockField`  | array     | Rich text: styles h1–h5, goldH1, goldText, blockquote; lists; links; image, youtube, breakTag |
 
-## Setup
+`contactInfo` is a singleton: it is pinned at the top of the Studio and cannot be created, duplicated or deleted.
 
-1. Clone the repository:
+## Rules for schema changes
 
-   git clone https://github.com/your-username/doron-cms.git  
-   cd doron-cms  
+Production content depends on these names, so:
 
-2. Install dependencies:
+- Never rename or remove a field, type or block style value.
+- Only add **optional** fields.
+- `qAndA` and `cards` items are anonymous objects (no `_type`); keep them that way.
+- Run `npm run validate` after any schema change.
 
-   npm install  
+## Structure
 
-3. Configure Sanity:
-
-   Update the `.env` file with your Sanity project ID and dataset. If the `.env` file does not exist, create one:
-
-   SANITY_PROJECT_ID=your_project_id  
-   SANITY_DATASET=production  
-
-4. Start the development server:
-
-   npm run dev  
-
-   The Sanity Studio should now be accessible at http://localhost:3333.
-
-## Deployment
-
-This project is deployed to **Sanity.io**. To deploy updates to the CMS:
-
-1. Build the project:
-
-   npm run build  
-
-2. Deploy the Studio to Sanity:
-
-   sanity deploy  
-
-3. Follow the on-screen instructions to update the CMS.
-
-## Frontend Integration
-
-This CMS powers the frontend for the Doron Law Website, located in the [doron-frontend repository](https://github.com/your-username/doron-frontend). Ensure that both the frontend and CMS share the same Sanity project configuration for seamless integration.
-
-## Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository.
-2. Create a new branch for your feature or bugfix.
-3. Submit a pull request for review.
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Links
-
-- **Live Website**: [https://doron-hadad.vercel.app/](https://doron-hadad.vercel.app/)
-- **Frontend Repo**: [doron-frontend](https://github.com/your-username/doron-frontend)
-- **Sanity.io**: [Sanity.io Official Website](https://www.sanity.io/)
-
----
-Made with ❤️ for Doron Hadad
+```
+schemaTypes/
+  documents/   routes, contactInfo
+  objects/     blockField, youtube, breakTag, arrays (children, secondsImages, qAndAItem, cardItem)
+components/    Studio previews (YouTube thumbnail, divider)
+structure.ts   Studio sidebar
+lib/env.ts     Project id, dataset, singleton id
+```
