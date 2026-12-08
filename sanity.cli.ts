@@ -5,6 +5,7 @@ export default defineCliConfig({
   api: {projectId, dataset},
   studioHost: 'doron',
   deployment: {
+    appId: 'ec781e92917d5e8a0834a422',
     autoUpdates: true,
   },
 })
